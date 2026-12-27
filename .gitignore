@@ -1,0 +1,20 @@
+# Maven build outputs
+**/target/
+*.jar
+*.war
+*.class
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Environment / secrets
+.env
+
+# OS files
+.DS_Store
+Thumbs.db

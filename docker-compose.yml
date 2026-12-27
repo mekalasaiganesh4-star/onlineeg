@@ -1,0 +1,63 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: shopping-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+    ports: ["3306:3306"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./sql/schema_and_seed.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    networks: [shopping-net]
+  discovery-server:
+    build: ./discovery-server
+    ports: ["8761:8761"]
+    environment: { EUREKA_HOSTNAME: discovery-server }
+    networks: [shopping-net]
+  product-service:
+    build: ./product-service
+    ports: ["8081:8081"]
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/productdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      EUREKA_SERVER_URL: http://discovery-server:8761/eureka/
+    networks: [shopping-net]
+  user-service:
+    build: ./user-service
+    ports: ["8082:8082"]
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/userdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      EUREKA_SERVER_URL: http://discovery-server:8761/eureka/
+    networks: [shopping-net]
+  payment-service:
+    build: ./payment-service
+    ports: ["8084:8084"]
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/paymentdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      EUREKA_SERVER_URL: http://discovery-server:8761/eureka/
+    networks: [shopping-net]
+  order-service:
+    build: ./order-service
+    ports: ["8083:8083"]
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/orderdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      EUREKA_SERVER_URL: http://discovery-server:8761/eureka/
+    networks: [shopping-net]
+  api-gateway:
+    build: ./api-gateway
+    ports: ["8080:8080"]
+    environment:
+      EUREKA_SERVER_URL: http://discovery-server:8761/eureka/
+    networks: [shopping-net]
+volumes:
+  mysql-data:
+networks:
+  shopping-net:
+    driver: bridge

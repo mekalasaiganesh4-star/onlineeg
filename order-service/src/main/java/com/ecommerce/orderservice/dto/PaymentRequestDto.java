@@ -1,0 +1,2 @@
+package com.ecommerce.orderservice.dto;
+public record PaymentRequestDto(Long orderId, Long userId, double amount, String paymentMethod, boolean simulateFailure) {}
